@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مناسك — لوحة الإدارة السحابية | Manasik Admin</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="auth-gate" class="auth-container">
+    <div class="auth-card">
+      <div class="brand-badge">مناسك • MANASIK</div>
+      <h1>لوحة الإدارة السحابية</h1>
+      <p class="muted">إدارة المحتوى الشرعي، المجموعات، المواقع، الإشعارات، والبلاغات عبر Supabase</p>
+      <form id="login-form">
+        <label>Supabase Project URL
+          <input type="url" id="sb-url" placeholder="https://xxxx.supabase.co" required />
+        </label>
+        <label>Supabase Anon Key
+          <input type="password" id="sb-key" placeholder="eyJ..." required />
+        </label>
+        <label>البريد الإلكتروني للمشرف / Admin Email
+          <input type="email" id="admin-email" required />
+        </label>
+        <label>كلمة المرور / Password
+          <input type="password" id="admin-password" required />
+        </label>
+        <button type="submit" class="btn-primary">تسجيل الدخول والتحقق من الصلاحية</button>
+        <div id="auth-error" class="error-box hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="dashboard" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">MANASIK ADMIN</div>
+        <div id="admin-badge" class="role-pill"></div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-tab="overview">نظرة عامة والخدمات</button>
+        <button class="nav-btn" data-tab="groups">مجموعات الحجاج</button>
+        <button class="nav-btn" data-tab="guides">دليل المناسك (4 لغات)</button>
+        <button class="nav-btn" data-tab="places">المواقع والمزارات</button>
+        <button class="nav-btn" data-tab="announcements">الإشعارات العامة</button>
+        <button class="nav-btn" data-tab="reports">البلاغات والملاحظات</button>
+        <button class="nav-btn" data-tab="users">المستخدمون والصلاحيات</button>
+      </nav>
+      <button id="logout-btn" class="btn-outline">تسجيل الخروج</button>
+    </aside>
+
+    <main class="main-content">
+      <section id="tab-overview" class="tab-panel active">
+        <h2>حالة النظام والخدمات</h2>
+        <div class="stats-grid" id="stats-grid"></div>
+      </section>
+
+      <section id="tab-groups" class="tab-panel">
+        <h2>إدارة مجموعات الحجاج</h2>
+        <div id="groups-table" class="table-wrap"></div>
+      </section>
+
+      <section id="tab-guides" class="tab-panel">
+        <h2>إدارة المحتوى التعليمي (OTA)</h2>
+        <form id="guide-form" class="card form-grid">
+          <input id="g-id" placeholder="ID (e.g. guide_custom_1)" required />
+          <input id="g-cat" placeholder="Category (IHRAM, TAWAF, SAI...)" required />
+          <input id="g-order" type="number" placeholder="Step Order" value="10" required />
+          <input id="g-title-ar" placeholder="العنوان (عربي)" required />
+          <input id="g-title-en" placeholder="Title (English)" required />
+          <input id="g-title-fr" placeholder="Titre (Français)" required />
+          <input id="g-title-ur" placeholder="عنوان (اردو)" required />
+          <textarea id="g-sum-ar" placeholder="ملخص (عربي)" required></textarea>
+          <textarea id="g-sum-en" placeholder="Summary (English)" required></textarea>
+          <textarea id="g-det-ar" placeholder="التفاصيل الكاملة (عربي)" required></textarea>
+          <textarea id="g-det-en" placeholder="Full Details (English)" required></textarea>
+          <input id="g-dua" placeholder="الدعاء المأثور (اختياري)" />
+          <button type="submit" class="btn-primary">حفظ ونشر الدليل</button>
+        </form>
+        <div id="guides-list" class="table-wrap"></div>
+      </section>
+
+      <section id="tab-places" class="tab-panel">
+        <h2>إدارة المواقع والمزارات</h2>
+        <form id="place-form" class="card form-grid">
+          <input id="p-id" placeholder="ID (e.g. place_custom_1)" required />
+          <input id="p-cat" placeholder="Category (HARAM, MIQAT, MAZARAT, MEDICAL...)" required />
+          <input id="p-city" placeholder="City (MAKKAH, MADINAH, MIQAT)" required />
+          <input id="p-name-ar" placeholder="الاسم (عربي)" required />
+          <input id="p-name-en" placeholder="Name (English)" required />
+          <input id="p-lat" type="number" step="any" placeholder="Latitude (e.g. 21.4225)" required />
+          <input id="p-lng" type="number" step="any" placeholder="Longitude (e.g. 39.8262)" required />
+          <textarea id="p-desc-ar" placeholder="الوصف (عربي)" required></textarea>
+          <textarea id="p-desc-en" placeholder="Description (English)" required></textarea>
+          <label class="checkbox-row"><input type="checkbox" id="p-mazar" /> مزار تاريخي / Mazar</label>
+          <button type="submit" class="btn-primary">حفظ الموقع</button>
+        </form>
+        <div id="places-list" class="table-wrap"></div>
+      </section>
+
+      <section id="tab-announcements" class="tab-panel">
+        <h2>إرسال إشعار عام لجميع الحجاج</h2>
+        <form id="ann-form" class="card form-grid">
+          <input id="a-title-ar" placeholder="عنوان الإعلان (عربي)" required />
+          <input id="a-title-en" placeholder="Title (English)" required />
+          <textarea id="a-msg-ar" placeholder="نص الإعلان (عربي)" required></textarea>
+          <textarea id="a-msg-en" placeholder="Message (English)" required></textarea>
+          <button type="submit" class="btn-primary">نشر الإعلان الآن</button>
+        </form>
+        <div id="announcements-list" class="table-wrap"></div>
+      </section>
+
+      <section id="tab-reports" class="tab-panel">
+        <h2>البلاغات والملاحظات</h2>
+        <div id="reports-list" class="table-wrap"></div>
+      </section>
+
+      <section id="tab-users" class="tab-panel">
+        <h2>المستخدمون وصلاحيات المشرفين</h2>
+        <form id="role-form" class="card form-inline">
+          <input id="r-uid" placeholder="User UUID" required />
+          <select id="r-role">
+            <option value="MODERATOR">MODERATOR</option>
+            <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+          </select>
+          <button type="submit" class="btn-primary">منح صلاحية</button>
+        </form>
+        <div id="users-list" class="table-wrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
